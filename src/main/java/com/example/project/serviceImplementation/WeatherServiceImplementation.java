@@ -25,31 +25,35 @@ public class WeatherServiceImplementation implements WeatherService {
     @Override
     public void uploadCsv(MultipartFile file) {
         try {
-            List<WeatherEntity> data =
-                    csvHelper.parseCsv(file.getInputStream());
-            repository.saveAll(data);
+            repository.saveAll(csvHelper.parseCsv(file.getInputStream()));
         } catch (IOException e) {
-            throw new RuntimeException("Failed to upload and parse CSV file", e);
+            throw new RuntimeException("Failed to read CSV file", e);
         }
     }
 
-    @Override
-    public List<WeatherEntity> getAllWeather() {
-        return repository.findAll();
+    private Sort getSort(String sortBy) {
+        return Sort.by(
+                sortBy == null ? "id" : sortBy
+        ).ascending();
     }
 
     @Override
-    public List<WeatherEntity> getByCity(String city) {
-        return repository.findByCity(city);
+    public List<WeatherEntity> getAll(String sortBy) {
+        return repository.findAll(getSort(sortBy));
     }
 
     @Override
-    public List<WeatherEntity> getByTemperature(double temp) {
-        return repository.findByTemperatureGreaterThan(temp);
+    public List<WeatherEntity> getByCity(String city, String sortBy) {
+        return repository.findByCity(city, getSort(sortBy));
     }
 
     @Override
-    public List<WeatherEntity> sortByField(String field) {
-        return repository.findAll(Sort.by(Sort.Direction.ASC, field));
+    public List<WeatherEntity> getByDate(String date, String sortBy) {
+        return repository.findByDate(date, getSort(sortBy));
+    }
+
+    @Override
+    public List<WeatherEntity> getHotDays(double temperature, String sortBy) {
+        return repository.findByTemperatureGreaterThan(temperature, getSort(sortBy));
     }
 }

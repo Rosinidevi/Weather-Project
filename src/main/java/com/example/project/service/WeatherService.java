@@ -8,11 +8,11 @@ public interface WeatherService {
 
     void uploadCsv(MultipartFile file);
 
-    List<WeatherEntity> getAllWeather();
+    List<WeatherEntity> getAll(String sortBy);
 
-    List<WeatherEntity> getByCity(String city);
+    List<WeatherEntity> getByCity(String city, String sortBy);
 
-    List<WeatherEntity> getByTemperature(double temp);
+    List<WeatherEntity> getByDate(String date, String sortBy);
 
-    List<WeatherEntity> sortByField(String field);
+    List<WeatherEntity> getHotDays(double temperature, String sortBy);
 }

@@ -10,35 +10,42 @@ import com.example.project.entity.WeatherEntity;
 import com.example.project.service.WeatherService;
 
 @RestController
-@RequestMapping("/weather")
+@RequestMapping("/api/weather")
 public class WeatherController {
 
     @Autowired
     private WeatherService service;
 
     @PostMapping("/upload")
-    public String upload(@RequestParam("file") MultipartFile file) {
+    public String uploadCsv(@RequestParam("file") MultipartFile file) {
         service.uploadCsv(file);
         return "CSV uploaded successfully";
     }
-    // Get all data
+
     @GetMapping("/all")
-    public List<WeatherEntity> getAll() {
-        return service.getAllWeather();
+    public List<WeatherEntity> getAll(
+            @RequestParam(required = false) String sortBy) {
+        return service.getAll(sortBy);
     }
-    // Filter by city
+
     @GetMapping("/city/{city}")
-    public List<WeatherEntity> byCity(@PathVariable String city) {
-        return service.getByCity(city);
+    public List<WeatherEntity> getByCity(
+            @PathVariable String city,
+            @RequestParam(required = false) String sortBy) {
+        return service.getByCity(city, sortBy);
     }
-    // Filter by temperature
-    @GetMapping("/temperature")
-    public List<WeatherEntity> byTemp(@RequestParam double minTemp) {
-        return service.getByTemperature(minTemp);
+
+    @GetMapping("/date/{date}")
+    public List<WeatherEntity> getByDate(
+            @PathVariable String date,
+            @RequestParam(required = false) String sortBy) {
+        return service.getByDate(date, sortBy);
     }
-    // Sorting
-    @GetMapping("/sort")
-    public List<WeatherEntity> sort(@RequestParam String field) {
-        return service.sortByField(field);
+
+    @GetMapping("/hot/{temp}")
+    public List<WeatherEntity> hotDays(
+            @PathVariable double temp,
+            @RequestParam(required = false) String sortBy) {
+        return service.getHotDays(temp, sortBy);
     }
 }
